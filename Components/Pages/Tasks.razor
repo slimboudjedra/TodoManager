@@ -1,0 +1,129 @@
+﻿@page "/tasks"
+@using TodoManager.Models
+@using TodoManager.Services
+@inject ITaskService TaskService
+@inject NavigationManager Navigation
+
+@rendermode InteractiveServer
+
+<h3>Aufgabenliste</h3>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <label class="form-label">Nach Status filtern</label>
+        <select class="form-select" @bind="statusFilter" @bind:after="LoadTasksAsync">
+            <option value="">Alle</option>
+            <option value="Open">Offen</option>
+            <option value="InProgress">In Bearbeitung</option>
+            <option value="Done">Erledigt</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label">Sortieren nach</label>
+        <select class="form-select" @bind="sortBy" @bind:after="LoadTasksAsync">
+            <option value="date_desc">Erstellungsdatum ↓</option>
+            <option value="date_asc">Erstellungsdatum ↑</option>
+            <option value="priority_desc">Priorität ↓</option>
+            <option value="priority_asc">Priorität ↑</option>
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label">Suche</label>
+        <input class="form-control" @bind="searchTerm" @bind:after="LoadTasksAsync" placeholder="Titel oder Beschreibung" />
+    </div>
+
+    <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100" @onclick="CreateTask">Neue Aufgabe</button>
+    </div>
+</div>
+
+@if (tasks is null)
+{
+    <p>Laden...</p>
+}
+else if (!tasks.Any())
+{
+    <div class="alert alert-info">Keine Aufgaben gefunden.</div>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Titel</th>
+                <th>Status</th>
+                <th>Priorität</th>
+                <th>Erstellt von</th>
+                <th>Erstellt am</th>
+                <th>Aktionen</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var task in tasks)
+            {
+                <tr>
+                    <td>@task.Title</td>
+                    <td>@GetStatusLabel(task.Status)</td>
+                    <td>@GetPriorityLabel(task.Priority)</td>
+                    <td>@task.CreatedByName</td>
+                    <td>@task.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning me-2" @onclick="() => EditTask(task.Id)">Bearbeiten</button>
+                        <button class="btn btn-sm btn-danger" @onclick="() => DeleteTask(task.Id)">Löschen</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<TodoTask>? tasks;
+    private string? statusFilter;
+    private string? sortBy = "date_desc";
+    private string? searchTerm;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTasksAsync();
+    }
+
+    private async Task LoadTasksAsync()
+    {
+        tasks = await TaskService.GetAllAsync(statusFilter, sortBy, searchTerm);
+    }
+
+    private void CreateTask()
+    {
+        Navigation.NavigateTo("/tasks/create");
+    }
+
+    private void EditTask(int id)
+    {
+        Navigation.NavigateTo($"/tasks/edit/{id}");
+    }
+
+    private async Task DeleteTask(int id)
+    {
+        await TaskService.DeleteAsync(id);
+        await LoadTasksAsync();
+    }
+
+    private string GetStatusLabel(TodoManager.Models.TaskStatus status) => status switch
+    {
+        TodoManager.Models.TaskStatus.Open => "Offen",
+        TodoManager.Models.TaskStatus.InProgress => "In Bearbeitung",
+        TodoManager.Models.TaskStatus.Done => "Erledigt",
+        _ => status.ToString()
+    };
+
+    private string GetPriorityLabel(TaskPriority priority) => priority switch
+    {
+        TaskPriority.Low => "Niedrig",
+        TaskPriority.Medium => "Mittel",
+        TaskPriority.High => "Hoch",
+        _ => priority.ToString()
+    };
+}

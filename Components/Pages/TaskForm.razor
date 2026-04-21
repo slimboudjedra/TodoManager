@@ -1,0 +1,96 @@
+﻿@page "/tasks/create"
+@page "/tasks/edit/{Id:int}"
+@using System.Security.Claims
+@using TodoManager.Models
+@using TodoManager.Services
+@inject ITaskService TaskService
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@rendermode InteractiveServer
+
+<h3>@(IsEditMode ? "Aufgabe bearbeiten" : "Neue Aufgabe erstellen")</h3>
+
+<EditForm Model="taskModel" OnValidSubmit="HandleValidSubmit" FormName="TaskForm">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Titel *</label>
+        <InputText class="form-control" @bind-Value="taskModel.Title" />
+        <ValidationMessage For="@(() => taskModel.Title)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Beschreibung</label>
+        <InputTextArea class="form-control" @bind-Value="taskModel.Description" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Status</label>
+        <InputSelect class="form-select" @bind-Value="taskModel.Status">
+            <option value="@TodoManager.Models.TaskStatus.Open">Offen</option>
+            <option value="@TodoManager.Models.TaskStatus.InProgress">In Bearbeitung</option>
+            <option value="@TodoManager.Models.TaskStatus.Done">Erledigt</option>
+        </InputSelect>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Priorität</label>
+        <InputSelect class="form-select" @bind-Value="taskModel.Priority">
+            <option value="@TaskPriority.Low">Niedrig</option>
+            <option value="@TaskPriority.Medium">Mittel</option>
+            <option value="@TaskPriority.High">Hoch</option>
+        </InputSelect>
+    </div>
+
+    <button type="submit" class="btn btn-success me-2">Speichern</button>
+    <button type="button" class="btn btn-secondary" @onclick="GoBack">Abbrechen</button>
+</EditForm>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private TodoTask taskModel = new();
+
+    private bool IsEditMode => Id.HasValue;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (IsEditMode)
+        {
+            var existingTask = await TaskService.GetByIdAsync(Id!.Value);
+            if (existingTask is not null)
+            {
+                taskModel = existingTask;
+            }
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (!IsEditMode)
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            taskModel.CreatedAt = DateTime.UtcNow;
+            taskModel.CreatedByUserId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            taskModel.CreatedByName = user.Identity?.Name ?? "Unbekannt";
+
+            await TaskService.CreateAsync(taskModel);
+        }
+        else
+        {
+            await TaskService.UpdateAsync(taskModel);
+        }
+
+        Navigation.NavigateTo("/tasks");
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/tasks");
+    }
+}
