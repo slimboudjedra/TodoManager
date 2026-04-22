@@ -1,10 +1,12 @@
 ﻿@page "/tasks"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
 @using TodoManager.Models
 @using TodoManager.Services
 @inject ITaskService TaskService
 @inject NavigationManager Navigation
-
-@rendermode InteractiveServer
 
 <h3>Aufgabenliste</h3>
 

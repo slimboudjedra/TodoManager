@@ -1,13 +1,16 @@
 ﻿@page "/tasks/create"
 @page "/tasks/edit/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
 @using System.Security.Claims
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using TodoManager.Models
 @using TodoManager.Services
 @inject ITaskService TaskService
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
-
-@rendermode InteractiveServer
 
 <h3>@(IsEditMode ? "Aufgabe bearbeiten" : "Neue Aufgabe erstellen")</h3>
 
