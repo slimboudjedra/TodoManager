@@ -107,7 +107,6 @@ C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\staticwe
 C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\staticwebassets.build.json.cache
 C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\staticwebassets.development.json
 C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\TodoMana.EB66C994.Up2Date
 C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\TodoManager.dll
 C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\refint\TodoManager.dll
@@ -117,3 +116,4 @@ C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\ref\Todo
 C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\TodoManager.sourcelink.json
 C:\Users\Besitzer\source\repos\TodoManager\TodoManager\bin\Debug\net8.0\MySqlConnector.dll
 C:\Users\Besitzer\source\repos\TodoManager\TodoManager\bin\Debug\net8.0\Pomelo.EntityFrameworkCore.MySql.dll
+C:\Users\Besitzer\source\repos\TodoManager\TodoManager\obj\Debug\net8.0\swae.build.ex.cache

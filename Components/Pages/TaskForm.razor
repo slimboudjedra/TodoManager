@@ -12,44 +12,68 @@
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
-<h3>@(IsEditMode ? "Aufgabe bearbeiten" : "Neue Aufgabe erstellen")</h3>
-
-<EditForm Model="taskModel" OnValidSubmit="HandleValidSubmit" FormName="TaskForm">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
-
-    <div class="mb-3">
-        <label class="form-label">Titel *</label>
-        <InputText class="form-control" @bind-Value="taskModel.Title" />
-        <ValidationMessage For="@(() => taskModel.Title)" />
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">@(IsEditMode ? "Aufgabe bearbeiten" : "Neue Aufgabe")</h2>
+            <p class="text-muted mb-0">
+                @(IsEditMode ? "Bearbeite die ausgewählte Aufgabe." : "Erstelle eine neue Aufgabe.")
+            </p>
+        </div>
+        <button type="button" class="btn btn-outline-secondary" @onclick="GoBack">
+            <i class="bi bi-arrow-left me-2"></i> Zurück
+        </button>
     </div>
 
-    <div class="mb-3">
-        <label class="form-label">Beschreibung</label>
-        <InputTextArea class="form-control" @bind-Value="taskModel.Description" />
-    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <EditForm Model="taskModel" OnValidSubmit="HandleValidSubmit" FormName="TaskForm">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
 
-    <div class="mb-3">
-        <label class="form-label">Status</label>
-        <InputSelect class="form-select" @bind-Value="taskModel.Status">
-            <option value="@TodoManager.Models.TaskStatus.Open">Offen</option>
-            <option value="@TodoManager.Models.TaskStatus.InProgress">In Bearbeitung</option>
-            <option value="@TodoManager.Models.TaskStatus.Done">Erledigt</option>
-        </InputSelect>
-    </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Titel *</label>
+                    <InputText class="form-control form-control-lg" @bind-Value="taskModel.Title" />
+                    <ValidationMessage For="@(() => taskModel.Title)" />
+                </div>
 
-    <div class="mb-3">
-        <label class="form-label">Priorität</label>
-        <InputSelect class="form-select" @bind-Value="taskModel.Priority">
-            <option value="@TaskPriority.Low">Niedrig</option>
-            <option value="@TaskPriority.Medium">Mittel</option>
-            <option value="@TaskPriority.High">Hoch</option>
-        </InputSelect>
-    </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Beschreibung</label>
+                    <InputTextArea class="form-control" rows="5" @bind-Value="taskModel.Description" />
+                </div>
 
-    <button type="submit" class="btn btn-success me-2">Speichern</button>
-    <button type="button" class="btn btn-secondary" @onclick="GoBack">Abbrechen</button>
-</EditForm>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Status</label>
+                        <InputSelect class="form-select" @bind-Value="taskModel.Status">
+                            <option value="@TodoManager.Models.TaskStatus.Open">Offen</option>
+                            <option value="@TodoManager.Models.TaskStatus.InProgress">In Bearbeitung</option>
+                            <option value="@TodoManager.Models.TaskStatus.Done">Erledigt</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Priorität</label>
+                        <InputSelect class="form-select" @bind-Value="taskModel.Priority">
+                            <option value="@TaskPriority.Low">Niedrig</option>
+                            <option value="@TaskPriority.Medium">Mittel</option>
+                            <option value="@TaskPriority.High">Hoch</option>
+                        </InputSelect>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button type="button" class="btn btn-light border" @onclick="GoBack">
+                        Abbrechen
+                    </button>
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-check-circle me-2"></i> Speichern
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
 
 @code {
     [Parameter]

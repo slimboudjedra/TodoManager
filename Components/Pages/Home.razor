@@ -1,7 +1,75 @@
 ﻿@page "/"
+@rendermode InteractiveServer
 
-<PageTitle>Home</PageTitle>
+@using TodoManager.Models
+@using TodoManager.Services
+@inject ITaskService TaskService
+@inject NavigationManager Navigation
 
-<h1>Hello, world!</h1>
+<div class="container py-5 text-center">
+    <h1 class="fw-bold mb-3">Willkommen im TodoManager</h1>
+    <p class="text-muted mb-4">
+        Verwalte deine Aufgaben einfach, schnell und effizient.
+    </p>
 
-Welcome to your new app.
+    <button class="btn btn-primary btn-lg" @onclick="GoToTasks">
+        <i class="bi bi-arrow-right-circle me-2"></i>
+        Zu den Aufgaben
+    </button>
+</div>
+
+<div class="container mt-5">
+    <div class="row text-center">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-4">
+                <h2 class="fw-bold">@totalTasks</h2>
+                <p class="text-muted">Gesamt Aufgaben</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-4">
+                <h2 class="fw-bold text-primary">@openTasks</h2>
+                <p class="text-muted">Offen</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-4">
+                <h2 class="fw-bold text-warning">@inProgressTasks</h2>
+                <p class="text-muted">In Bearbeitung</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-4">
+                <h2 class="fw-bold text-success">@doneTasks</h2>
+                <p class="text-muted">Erledigt</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    private int totalTasks;
+    private int doneTasks;
+    private int inProgressTasks;
+    private int openTasks;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var tasks = await TaskService.GetAllAsync(null, null, null);
+
+        totalTasks = tasks.Count;
+        doneTasks = tasks.Count(t => t.Status == TodoManager.Models.TaskStatus.Done);
+        inProgressTasks = tasks.Count(t => t.Status == TodoManager.Models.TaskStatus.InProgress);
+        openTasks = tasks.Count(t => t.Status == TodoManager.Models.TaskStatus.Open);
+    }
+
+    private void GoToTasks()
+    {
+        Navigation.NavigateTo("/tasks");
+    }
+}
