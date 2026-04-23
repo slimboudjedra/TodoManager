@@ -1,0 +1,55 @@
+﻿@page "/tasks/details/{Id:int}"
+@rendermode InteractiveServer
+@using TodoManager.Models
+@inject TodoManager.Services.ITaskService TaskService
+@inject NavigationManager Navigation
+
+<PageTitle>Aufgabendetails</PageTitle>
+
+<h1>Aufgabendetails</h1>
+
+@if (task == null)
+{
+    <div class="alert alert-warning">
+        Aufgabe wurde nicht gefunden.
+    </div>
+
+    <button class="btn btn-secondary" @onclick="GoBack">
+        Zurück
+    </button>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h3 class="card-title">@task.Title</h3>
+
+            <p><strong>Beschreibung:</strong> @task.Description</p>
+            <p><strong>Status:</strong> @task.Status</p>
+            <p><strong>Priorität:</strong> @task.Priority</p>
+            <p><strong>Erstellt von:</strong> @task.CreatedByName</p>
+            <p><strong>Erstellt am:</strong> @task.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+
+            <button class="btn btn-secondary" @onclick="GoBack">
+                Zurück
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private TodoTask? task;
+
+    protected override async Task OnInitializedAsync()
+    {
+        task = await TaskService.GetByIdAsync(Id);
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/tasks");
+    }
+}

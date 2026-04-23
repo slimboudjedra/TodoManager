@@ -3,8 +3,10 @@
 @attribute [Authorize]
 
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.JSInterop
 @using TodoManager.Models
 @using TodoManager.Services
+
 @inject ITaskService TaskService
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
@@ -117,10 +119,15 @@
                                     <td>@task.CreatedByName</td>
                                     <td>@task.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
                                     <td class="text-center pe-4">
-                                        <button class="btn btn-sm btn-outline-warning me-2" @onclick="() => EditTask(task.Id)">
+                                        <button type="button" class="btn btn-sm btn-outline-info me-2" @onclick="() => ShowTask(task.Id)" title="Details anzeigen">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+
+                                        <button type="button" class="btn btn-sm btn-outline-warning me-2" @onclick="() => EditTask(task.Id)" title="Bearbeiten">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
-                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteTask(task.Id)">
+
+                                        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => DeleteTask(task.Id)" title="Löschen">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </td>
@@ -158,6 +165,11 @@
     private void EditTask(int id)
     {
         Navigation.NavigateTo($"/tasks/edit/{id}");
+    }
+
+    private void ShowTask(int id)
+    {
+        Navigation.NavigateTo($"/tasks/details/{id}");
     }
 
     private async Task DeleteTask(int id)
